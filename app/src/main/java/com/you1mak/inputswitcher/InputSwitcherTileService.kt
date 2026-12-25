@@ -15,7 +15,11 @@ class InputSwitcherTileService : TileService() {
             Log.d("InputSwitcher", "Tile clicked")
 
             val intent = Intent(this, PickerActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_NO_HISTORY or
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP
+                )
             }
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
