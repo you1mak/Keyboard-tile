@@ -1,4 +1,3 @@
-
 name: Build Input Switcher
 
 on:
@@ -24,10 +23,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build APK
-        run: gradle assembleRelease
+        run: ./gradlew assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: InputSwitcher-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: InputSwitcher-release
+          path: app/build/outputs/apk/release/*.apk
