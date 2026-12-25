@@ -1,7 +1,9 @@
 package com.you1mak.inputswitcher
 
+import android.app.PendingIntent
+import android.content.Intent
+import android.os.Build
 import android.service.quicksettings.TileService
-import android.view.inputmethod.InputMethodManager
 import android.util.Log
 
 class InputSwitcherTileService : TileService() {
@@ -12,15 +14,24 @@ class InputSwitcherTileService : TileService() {
         try {
             Log.d("InputSwitcher", "Tile clicked")
 
-            val imm = getSystemService(INPUT_METHOD_SERVICE)
-                as? InputMethodManager
-
-            Log.d("InputSwitcher", "IMM available: ${imm != null}")
-
-            if (imm != null) {
-                imm.showInputMethodPicker()
-                Log.d("InputSwitcher", "Picker requested")
+            val intent = Intent(this, PickerActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                val pendingIntent = PendingIntent.getActivity(
+                    this,
+                    0,
+                    intent,
+                    PendingIntent.FLAG_IMMUTABLE
+                )
+                startActivityAndCollapse(pendingIntent)
+            } else {
+                @Suppress("DEPRECATION")
+                startActivityAndCollapse(intent)
+            }
+
+            Log.d("InputSwitcher", "Picker activity launched")
         } catch (e: Exception) {
             Log.e("InputSwitcher", "Picker failed", e)
         }
