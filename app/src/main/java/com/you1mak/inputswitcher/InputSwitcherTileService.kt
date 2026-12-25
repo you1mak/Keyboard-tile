@@ -1,22 +1,28 @@
 package com.you1mak.inputswitcher
 
-import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import android.os.Handler
-import android.os.Looper
+import android.view.inputmethod.InputMethodManager
+import android.util.Log
 
 class InputSwitcherTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
 
-        qsTile?.apply {
-            state = if (state == Tile.STATE_ACTIVE) {
-                Tile.STATE_INACTIVE
-            } else {
-                Tile.STATE_ACTIVE
+        try {
+            Log.d("InputSwitcher", "Tile clicked")
+
+            val imm = getSystemService(INPUT_METHOD_SERVICE)
+                as? InputMethodManager
+
+            Log.d("InputSwitcher", "IMM available: ${imm != null}")
+
+            if (imm != null) {
+                imm.showInputMethodPicker()
+                Log.d("InputSwitcher", "Picker requested")
             }
-            updateTile()
+        } catch (e: Exception) {
+            Log.e("InputSwitcher", "Picker failed", e)
         }
     }
 }
