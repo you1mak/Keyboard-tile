@@ -6,7 +6,8 @@ import android.view.inputmethod.InputMethodManager
 
 class PickerActivity : Activity() {
 
-    private var pickerShown = false
+    private var pickerOpened = false
+    private var focusLostAfterPicker = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -14,22 +15,25 @@ class PickerActivity : Activity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && !pickerShown) {
-            pickerShown = true
-            window.decorView.post {
-                val imm = getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
-                imm?.showInputMethodPicker()
+
+        if (hasFocus) {
+            if (!pickerOpened) {
+                pickerOpened = true
+                window.decorView.post {
+                    val imm = getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
+                    imm?.showInputMethodPicker()
+                }
+            } else if (focusLostAfterPicker) {
+                finishAndRemoveTask()
             }
-        } else if (!hasFocus && pickerShown) {
-            // لما نافذة اختيار الكيبورد تفتح، الـ Activity بتفقد الـ focus
-            // ما تقفلها فوراً عشان ما تطيّر النافذة
+        } else if (pickerOpened) {
+            focusLostAfterPicker = true
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        // لو رجعنا للـ Activity بعد ما المستخدم قفل القائمة، اقفلها
-        if (pickerShown) {
+    override fun onStop() {
+        super.onStop()
+        if (pickerOpened && !isFinishing) {
             finish()
         }
     }
