@@ -1,4 +1,3 @@
-
 package com.you1mak.inputswitcher
 
 import android.app.PendingIntent
@@ -11,7 +10,6 @@ class InputSwitcherTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()
-
         qsTile?.apply {
             state = Tile.STATE_INACTIVE
             updateTile()
@@ -21,21 +19,29 @@ class InputSwitcherTileService : TileService() {
     override fun onClick() {
         super.onClick()
 
-        val intent = Intent(this, PickerActivity::class.java)
+        val launch = Runnable {
+            val intent = Intent(this, PickerActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            val pendingIntent = PendingIntent.getActivity(
+                this,
+                0,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
 
-        val pendingIntent = PendingIntent.getActivity(
-            this,
-            0,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or
-                PendingIntent.FLAG_IMMUTABLE
-        )
+            if (Build.VERSION.SDK_INT >= 34) {
+                startActivityAndCollapse(pendingIntent)
+            } else {
+                @Suppress("DEPRECATION")
+                startActivityAndCollapse(intent)
+            }
+        }
 
-        if (Build.VERSION.SDK_INT >= 34) {
-            startActivityAndCollapse(pendingIntent)
+        if (isLocked) {
+            unlockAndRun(launch)
         } else {
-            @Suppress("DEPRECATION")
-            startActivityAndCollapse(intent)
+            launch.run()
         }
     }
 }
