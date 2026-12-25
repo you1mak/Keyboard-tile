@@ -6,6 +6,15 @@
         android:label="Input Switcher"
         android:supportsRtl="true">
 
+        
+        <activity
+            android:name=".PickerActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@style/Theme.InputSwitcher.Transparent" />
+
+
         <service
             android:name=".InputSwitcherTileService"
             android:exported="true"
